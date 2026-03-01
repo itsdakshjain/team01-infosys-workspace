@@ -54,7 +54,4 @@ npm-debug.log
 yarn-error.log
 
 
-
-
-test.py 
-test1.py
+.env
