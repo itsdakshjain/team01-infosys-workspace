@@ -5,9 +5,9 @@ DealHunt Comparison Agent
 API strategy (per platform):
   Amazon          → SerpAPI  (engine=amazon, amazon_domain=amazon.in)
   Flipkart        → scrape.do  (JS-rendered search page)
-  Croma           → Tavily  (site:croma.com)
-  Reliance Digital→ Tavily  (site:reliancedigital.in)
-  Myntra          → Tavily  (site:myntra.com)
+  Croma           → Exa  (site:croma.com neural search)
+  Reliance Digital→ Exa  (site:reliancedigital.in neural search)
+  Myntra          → Exa  (site:myntra.com neural search)
 
 All five searches run in parallel via ThreadPoolExecutor → low latency.
 URL / text / image input all supported.
@@ -21,6 +21,7 @@ from dataclasses import dataclass, asdict
 from typing import Optional
 from urllib.parse import urlparse, urlencode, quote
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import base64
 
 import requests
 from bs4 import BeautifulSoup
@@ -29,9 +30,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-SCRAPE_DO_KEY = os.getenv("SCRAPE_DO_API_KEY", "")
-SERPAPI_KEY   = os.getenv("SERPAPI_API_KEY", "")
-TAVILY_KEY    = os.getenv("TAVILY_API_KEY", "")
+SCRAPE_DO_KEY  = os.getenv("SCRAPE_DO_API_KEY", "")
+SERPAPI_KEY    = os.getenv("SERPAPI_API_KEY", "")
+TAVILY_KEY     = os.getenv("TAVILY_API_KEY", "")   # kept for fallback
+EXA_KEY        = os.getenv("EXA_API_KEY", "")
+OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY", "")
 
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s [%(levelname)s] %(message)s")
@@ -96,33 +99,137 @@ def _serpapi(params: dict) -> dict:
         return {}
 
 
-def _tavily(query: str, domains: list[str] | None = None,
-            max_results: int = 6) -> list[dict]:
+def _exa(query: str, domains: list[str] | None = None,
+         max_results: int = 8) -> list[dict]:
     """
-    Tavily search. Returns list of {title, url, content, score}.
-    Pass `domains` to restrict to specific sites (e.g. ["croma.com"]).
+    Exa neural search. Returns list of {title, url, content}.
+    Falls back to Tavily if EXA_API_KEY is not set.
     """
+    # ── Exa path ──
+    if EXA_KEY:
+        try:
+            from exa_py import Exa
+            client = Exa(api_key=EXA_KEY)
+
+            site_filter = " ".join(f"site:{d}" for d in domains) if domains else ""
+            full_query  = f"{query} {site_filter}".strip()
+
+            result = client.search_and_contents(
+                full_query,
+                num_results   = max_results,
+                text          = {"max_characters": 1500},
+                include_domains = domains or [],
+            )
+            items = []
+            for r in result.results:
+                items.append({
+                    "title":   r.title or "",
+                    "url":     r.url   or "",
+                    "content": r.text  or "",
+                })
+            logger.info(f"[Exa] query='{query}' domains={domains} → {len(items)} results")
+            return items
+        except Exception as e:
+            logger.warning(f"Exa error for '{query}': {e} — falling back to Tavily")
+
+    # ── Tavily fallback ──
     if not TAVILY_KEY:
-        logger.warning("TAVILY_API_KEY not set")
+        logger.warning("Neither EXA_API_KEY nor TAVILY_API_KEY is set — skipping site search")
         return []
     try:
         body = {
-            "api_key":      TAVILY_KEY,
-            "query":        query,
-            "search_depth": "basic",
-            "max_results":  max_results,
+            "api_key":        TAVILY_KEY,
+            "query":          query,
+            "search_depth":   "basic",
+            "max_results":    max_results,
         }
         if domains:
             body["include_domains"] = domains
         resp = requests.post("https://api.tavily.com/search", json=body, timeout=15)
         resp.raise_for_status()
-        return resp.json().get("results", [])
+        items = resp.json().get("results", [])
+        logger.info(f"[Tavily] query='{query}' domains={domains} → {len(items)} results")
+        return items
     except Exception as e:
         logger.warning(f"Tavily error for '{query}': {e}")
         return []
 
+_VISION_MODELS = [
+    "qwen/qwen-vl-plus",          # Best quality, paid
+    "qwen/qwen-vl-plus:free",     # Free tier
+    "meta-llama/llama-3.2-11b-vision-instruct:free",
+    "google/gemini-flash-1.5:free",
+]
 
+_VISION_JUNK = {
+    "product", "item", "object", "image", "photo", "picture",
+    "unknown", "unidentified", "cannot", "unable", "sorry", ""
+}
 
+def _analyze_image_openrouter(image_bytes: bytes, mime_type: str = "image/jpeg") -> str:
+    """
+    Tries multiple OpenRouter vision models in order.
+    Returns a clean search query string, or '' if all fail.
+    """
+    if not OPENROUTER_KEY:
+        logger.warning("OPENROUTER_API_KEY not set — skipping vision analysis")
+        return ""
+
+    from openai import OpenAI
+    client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=OPENROUTER_KEY)
+
+    b64_img     = base64.b64encode(image_bytes).decode("utf-8")
+    img_url     = f"data:{mime_type};base64,{b64_img}"
+
+    prompt = (
+        "You are a product identification expert for an Indian e-commerce price comparison engine.\n\n"
+        "Look at the image carefully and identify what product is shown.\n\n"
+        "Rules:\n"
+        "- Output ONLY a short, specific product search query (max 10 words)\n"
+        "- Include Brand + Model + key variant if visible (e.g. 'Samsung Galaxy S24 Ultra 256GB')\n"
+        "- If it is a vehicle/scooter/bike, output brand + model (e.g. 'Ola S1 Pro electric scooter')\n"
+        "- If it is clothing or shoes, include brand + type + color\n"
+        "- NO explanation, NO punctuation, NO JSON — just the search query\n"
+        "- If you truly cannot identify anything, output exactly: UNKNOWN"
+    )
+
+    for model in _VISION_MODELS:
+        try:
+            resp = client.chat.completions.create(
+                model=model,
+                messages=[{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": img_url}},
+                    ]
+                }],
+                max_tokens=60,
+                temperature=0.1,
+            )
+            raw   = (resp.choices[0].message.content or "").strip()
+            clean = re.sub(r'[*_`"\'\[\]]', "", raw).strip()
+
+            first = clean.lower().split()[0] if clean.split() else ""
+            is_junk = (
+                len(clean) < 4
+                or first in _VISION_JUNK
+                or clean.upper() == "UNKNOWN"
+                or len(clean.split()) < 2
+            )
+            if is_junk:
+                logger.warning(f"[Vision/{model}] rejected generic output: '{clean}'")
+                continue
+
+            logger.info(f"[Vision/{model}] identified: '{clean}'")
+            return clean
+
+        except Exception as exc:
+            logger.warning(f"[Vision/{model}] error: {exc}")
+            continue
+
+    logger.warning("[Vision] All models failed or returned junk")
+    return ""
 
 KNOWN_BRANDS = [
     "Samsung", "Apple", "OnePlus", "Xiaomi", "Redmi", "Realme", "OPPO", "Vivo",
@@ -191,14 +298,55 @@ def _make_price_str(price: Optional[float]) -> str:
 
 
 def score_result(r: ProductResult, brand: str, query: str, attrs: list) -> float:
-    """0–1 relevance score based on brand, model keywords, attributes."""
+    """0–1 relevance score. Balanced: brand partial match, keyword overlap, attribute match."""
     title = r.product_name.lower()
+    query_lower = query.lower()
     b = brand.lower()
-    brand_hit = 1.0 if b in title else SequenceMatcher(None, b, title[:max(1, len(b))]).ratio()
-    kws = [w for w in query.lower().split() if len(w) > 2]
-    model_score = (sum(1 for k in kws if k in title) / len(kws)) if kws else 0.5
-    attr_score  = (sum(1 for a in attrs if a.lower() in title) / len(attrs)) if attrs else 0.5
-    return round(brand_hit * 0.35 + model_score * 0.40 + attr_score * 0.25, 3)
+
+    # Brand match: use SequenceMatcher for partial/fuzzy brand matching
+    if b:
+        if b in title:
+            brand_hit = 1.0
+        else:
+            # Check if first token of brand is in title (for multi-word brands)
+            first_token = b.split()[0] if b else ""
+            if first_token and first_token in title:
+                brand_hit = 0.7
+            else:
+                brand_hit = SequenceMatcher(None, b, title[:max(1, len(b)+5)]).ratio() * 0.5
+    else:
+        brand_hit = 0.4   # No brand known — neutral
+
+    # Keywords from query (excluding single-char words and the brand itself)
+    kws = [w for w in query_lower.split() if len(w) > 2 and w not in (b, b.split()[0] if b else '')]
+    if kws:
+        matched = sum(1 for k in kws if k in title)
+        model_score = matched / len(kws)
+    else:
+        model_score = 0.5
+
+    # Attribute match (storage, colour, etc.)
+    attr_score = (sum(1 for a in attrs if a.lower() in title) / len(attrs)) if attrs else 0.5
+
+    # Exact sequence bonus
+    seq_bonus = 0.10 if query_lower in title else 0.0
+
+    raw = brand_hit * 0.35 + model_score * 0.45 + attr_score * 0.20 + seq_bonus
+    return round(min(raw, 1.0), 3)
+
+
+def _dedup(items: list[ProductResult]) -> list[ProductResult]:
+    """Remove near-duplicate product cards (same name ≥ 85% similarity)."""
+    seen: list[str] = []
+    unique: list[ProductResult] = []
+    for r in items:
+        title = r.product_name.lower().strip()
+        if any(SequenceMatcher(None, title, s).ratio() > 0.85 for s in seen):
+            continue
+        seen.append(title)
+        unique.append(r)
+    return unique
+
 
 
 
@@ -372,12 +520,24 @@ def _tavily_to_results(items: list[dict], source: str, label: str,
         title   = item.get("title", "")
         url     = item.get("url", "")
         snippet = item.get("content", "")
+        combined = title + " " + snippet
 
-        # Try to extract price from snippet
+        # Extended price extraction — handles ₹, Rs, INR, numbers with commas
         price = None
-        m = re.search(r'[₹Rs\.]\s*([\d,]+)', snippet)
-        if m:
-            price = _parse_inr(m.group(1))
+        for pat in [
+            r'[\u20b9]\s*([\d,]+)',           # ₹1,29,990
+            r'Rs\.?\s*([\d,]+)',               # Rs. 12999
+            r'INR\s*([\d,]+)',                 # INR 12999
+            r'price[^\d]*([\d,]{4,})',         # price: 12999
+            r'([\d,]{5,})\s*(?:only|/-)',      # 12999 only
+        ]:
+            m = re.search(pat, combined, re.IGNORECASE)
+            if m:
+                candidate = _parse_inr(m.group(1))
+                # Sanity-check: products priced between ₹100 and ₹10,000,000
+                if candidate and 100 <= candidate <= 10_000_000:
+                    price = candidate
+                    break
 
         # Extract rating from snippet
         rating = None
@@ -404,21 +564,21 @@ def _tavily_to_results(items: list[dict], source: str, label: str,
 
 
 def search_croma(query: str) -> list[ProductResult]:
-    logger.info(f"[Croma/Tavily] query: {query}")
-    items = _tavily(query, domains=["croma.com"])
+    logger.info(f"[Croma/Exa] query: {query}")
+    items = _exa(query, domains=["croma.com"])
     return _tavily_to_results(items, "croma", "Croma", "https://www.croma.com")
 
 
 def search_reliance(query: str) -> list[ProductResult]:
-    logger.info(f"[Reliance Digital/Tavily] query: {query}")
-    items = _tavily(query, domains=["reliancedigital.in"])
+    logger.info(f"[Reliance Digital/Exa] query: {query}")
+    items = _exa(query, domains=["reliancedigital.in"])
     return _tavily_to_results(items, "reliancedigital", "Reliance Digital",
                               "https://www.reliancedigital.in")
 
 
 def search_myntra(query: str) -> list[ProductResult]:
-    logger.info(f"[Myntra/Tavily] query: {query}")
-    items = _tavily(query, domains=["myntra.com"])
+    logger.info(f"[Myntra/Exa] query: {query}")
+    items = _exa(query, domains=["myntra.com"])
     return _tavily_to_results(items, "myntra", "Myntra", "https://www.myntra.com")
 
 
@@ -540,12 +700,11 @@ def _parse_generic_product(soup: BeautifulSoup, url: str, domain: str) -> Produc
     )
 
 
-
-
 def run_search(
-    user_input: str,
+    user_input,
     has_image: bool = False,
-    min_score: float = 0.25,
+    image_filename: str = "",
+    min_score: float = 0.20,
 ) -> dict:
     """
     Main entry point. Returns:
@@ -562,34 +721,64 @@ def run_search(
         "total_results": int,
     }
     """
-    # Classify input 
-    parsed = urlparse(user_input.strip())
-    is_url = parsed.scheme in ("http", "https") and bool(parsed.netloc)
+    # ── Step 1: Classify & normalise input ────────────────────────────────────
+    if isinstance(user_input, bytes):
+        raw_str = ""
+    else:
+        raw_str = user_input.strip()
+
+    parsed = urlparse(raw_str) if raw_str else type('_', (), {'scheme': '', 'netloc': ''})()
+    is_url = getattr(parsed, 'scheme', '') in ("http", "https") and bool(getattr(parsed, 'netloc', ''))
 
     source_result: Optional[ProductResult] = None
     source_domain: str = ""
 
     if is_url:
-        logger.info(f"Input is URL: {user_input}")
-        source_result = scrape_source_url(user_input)
+        logger.info(f"Input is URL: {raw_str}")
+        source_result = scrape_source_url(raw_str)
         source_domain = parsed.netloc.lower()
-        seed_text = source_result.product_name if (source_result and source_result.product_name) else user_input
+        seed_text = (
+            source_result.product_name
+            if (source_result and source_result.product_name)
+            else raw_str
+        )
+    elif has_image and isinstance(user_input, bytes):
+        logger.info("Input is an Image — running vision analysis...")
+        extracted_text = _analyze_image_openrouter(user_input)
+        if extracted_text:
+            seed_text = extracted_text
+            logger.info(f"[Vision] Identified: '{seed_text}'")
+        elif image_filename:
+            # Clean up the filename to use as a fallback query
+            name_clean = re.sub(r'\.(jpg|jpeg|png|webp|gif)$', '', image_filename, flags=re.IGNORECASE)
+            name_clean = re.sub(r'[_\-]+', ' ', name_clean).strip()
+            seed_text = name_clean
+            logger.warning(f"[Vision] Models failed — using filename as fallback: '{seed_text}'")
+        else:
+            logger.warning("[Vision] No identification possible — aborting search")
+            return {
+                "query": "",
+                "product_identity": {"brand": "", "query": "", "category": "", "attributes": []},
+                "results": {k: [] for k in ["amazon", "flipkart", "croma", "reliancedigital", "myntra"]},
+                "total_results": 0,
+                "error": "Could not identify the product in the image. Please add a hint or try a clearer photo.",
+            }
     else:
-        seed_text = user_input
+        seed_text = raw_str
 
-    #  Build identity 
-    brand   = infer_brand(seed_text)
-    attrs   = extract_attributes(seed_text)
+    # ── Step 2: Build identity ────────────────────────────────────────────────
+    brand    = infer_brand(seed_text)
+    attrs    = extract_attributes(seed_text)
     category = infer_category(seed_text)
 
-    # Build clean search query
-    model = seed_text.replace(brand, "").strip()
+    # Build clean search query: remove duplicated brand in model name
+    model = re.sub(re.escape(brand), "", seed_text, flags=re.IGNORECASE).strip() if brand else seed_text
     attr_str = " ".join(attrs[:2])
-    query = f"{brand} {model} {attr_str}".strip()
+    query = f"{brand} {model} {attr_str}".strip() if brand else seed_text.strip()
     if not query:
         query = seed_text
 
-    logger.info(f"Search query: '{query}' | Brand: '{brand}' | Attrs: {attrs}")
+    logger.info(f"Search query: '{query}' | Brand: '{brand}' | Category: '{category}' | Attrs: {attrs}")
 
     product_identity = {
         "brand":      brand,
@@ -597,36 +786,36 @@ def run_search(
         "category":   category,
         "attributes": attrs,
     }
+
     # ── Step 3: Parallel search across all platforms ──────────────────────────
     tasks = {}
     skip_amazon   = "amazon"   in source_domain
     skip_flipkart = "flipkart" in source_domain
 
-    valid_myntra = category in ["smartwatch", "headphones", "beauty", "fashion", "unknown"]
-    valid_electronics = category in ["smartphone", "laptop", "tablet", "tv", "appliance", "camera", "smartwatch", "headphones", "unknown"]
+    valid_myntra     = category in ["smartwatch", "headphones", "beauty", "fashion", "unknown"]
+    valid_electronics= category in ["smartphone", "laptop", "tablet", "tv", "appliance",
+                                     "camera", "smartwatch", "headphones", "unknown"]
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         if not skip_amazon:
             tasks["amazon"]          = pool.submit(search_amazon,   query)
         if not skip_flipkart:
-            tasks["flipkart"]        = pool.submit(search_flipkart,  query)
-        
-        if valid_electronics:
-            tasks["croma"]               = pool.submit(search_croma,     query)
-            tasks["reliancedigital"]     = pool.submit(search_reliance,  query)
-            
+            tasks["flipkart"]        = pool.submit(search_flipkart, query)
+        # Always search croma + reliance for electronics AND unknown
+        tasks["croma"]           = pool.submit(search_croma,    query)
+        tasks["reliancedigital"] = pool.submit(search_reliance, query)
         if valid_myntra:
-            tasks["myntra"]              = pool.submit(search_myntra,    query)
+            tasks["myntra"]          = pool.submit(search_myntra,   query)
 
     raw = {k: [] for k in ["amazon", "flipkart", "croma", "reliancedigital", "myntra"]}
 
-    # Inject source URL result first
+    # Inject source-URL result first (highest confidence)
     if source_result:
-        bucket = "amazon" if "amazon" in source_domain else \
+        bucket = "amazon"   if "amazon"   in source_domain else \
                  "flipkart" if "flipkart" in source_domain else "amazon"
+        source_result.match_score = 1.0
         raw[bucket].insert(0, source_result)
 
-    # Collect futures
     for key, future in tasks.items():
         try:
             raw[key] = future.result(timeout=65)
@@ -634,16 +823,38 @@ def run_search(
             logger.warning(f"Search failed for {key}: {e}")
             raw[key] = []
 
+    # ── Step 4: Score, deduplicate, sort ─────────────────────────────────────
     results = {}
-    total = 0
+    total   = 0
     for key, items in raw.items():
+        # Skip platforms with no items at all
+        if not items:
+            results[key] = []
+            continue
         for r in items:
-            if r.match_score == 0.0:    
+            if r.match_score == 0.0:
                 r.match_score = score_result(r, brand, query, attrs)
+        # Filter by min relevance — include anything >= min_score (0.20)
         filtered = [r for r in items if r.match_score >= min_score]
+        # Remove near-duplicates within the same platform
+        filtered = _dedup(filtered)
+        # Sort: cheapest first, items with no price at the end
         filtered.sort(key=lambda r: (r.price is None, r.price or 0))
         results[key] = [asdict(r) for r in filtered]
         total += len(filtered)
+
+    # ── Fallback: if ALL platforms returned 0 results (over-filtered), relax to show top items
+    if total == 0:
+        logger.warning("All results filtered out by min_score. Relaxing threshold to show top results.")
+        for key, items in raw.items():
+            if not items:
+                continue
+            # Sort by score desc and take the top 5 regardless of threshold
+            items_sorted = sorted(items, key=lambda r: r.match_score, reverse=True)[:5]
+            items_sorted = _dedup(items_sorted)
+            items_sorted.sort(key=lambda r: (r.price is None, r.price or 0))
+            results[key] = [asdict(r) for r in items_sorted]
+            total += len(items_sorted)
 
     return {
         "query":            query,

@@ -10,6 +10,9 @@ from .views import (
     dashboard_page,
     comparator_page,
     logout_view,
+    profile_page,
+    history_page,
+    about_page,
 
     # ── Dashboard / Products ──────────────────────────────────
     DashboardDataView,
@@ -18,6 +21,9 @@ from .views import (
     # ── Comparison Agent ──────────────────────────────────────
     CompareAPIView,
     CompareImageAPIView,
+
+    # ── Price Alert ───────────────────────────────────────────
+    SetPriceAlertView,
 )
 
 urlpatterns = [
@@ -31,6 +37,9 @@ urlpatterns = [
     path("logout/",             logout_view,                     name="logout"),
     path("dashboard/",          dashboard_page,                  name="dashboard_page"),
     path("compare/",            comparator_page,                 name="comparator_page"),
+    path("profile/",            profile_page,                    name="profile_page"),
+    path("history/",            history_page,                    name="history_page"),
+    path("about/",              about_page,                      name="about_page"),
 
     # ── Dashboard / Products API ────────────────────────────────
     path("api/dashboard/",      DashboardDataView.as_view(),     name="dashboard_api"),
@@ -39,4 +48,7 @@ urlpatterns = [
     # ── Comparison Agent API ────────────────────────────────────
     path("api/compare/",        CompareAPIView.as_view(),        name="compare_api"),
     path("api/compare/image/",  CompareImageAPIView.as_view(),   name="compare_image_api"),
+
+    # ── Price Alert API ─────────────────────────────────────────
+    path("api/alert/",          SetPriceAlertView.as_view(),     name="set_price_alert"),
 ]

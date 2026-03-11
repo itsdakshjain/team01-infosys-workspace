@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search History — DealHunt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --yellow:#FFD600; --yellow-dark:#C8A800; --yellow-light:#FFFAE0; --yellow-mid:#FFF3B0;
+      --white:#FFFFFF; --off-white:#F9F9F6;
+      --gray-100:#F2F2F2; --gray-200:#E5E5E5; --gray-400:#A0A0A0;
+      --gray-600:#6B6B6B; --gray-900:#1A1A1A;
+      --green:#12B76A; --red:#F04438;
+      --shadow-sm:0 2px 8px rgba(0,0,0,.07); --shadow-md:0 8px 24px rgba(0,0,0,.10);
+      --shadow-yellow:0 4px 18px rgba(255,214,0,.35);
+      --r-sm:8px; --r-md:14px; --r-lg:20px;
+    }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Outfit',system-ui,sans-serif; background:var(--off-white); color:var(--gray-900); min-height:100vh; }
+    .header {
+      background:var(--white); border-bottom:3px solid var(--yellow);
+      padding:0 2.5rem; height:64px; display:flex; align-items:center;
+      justify-content:space-between; position:sticky; top:0; z-index:100; box-shadow:var(--shadow-sm);
+    }
+    .logo { display:flex; align-items:center; gap:.65rem; font-size:1.4rem; font-weight:800; text-decoration:none; color:var(--gray-900); }
+    .logo-badge { background:var(--yellow); width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; box-shadow:var(--shadow-yellow); }
+    .header-nav a { text-decoration:none; color:var(--gray-600); font-weight:600; font-size:.9rem; padding:.45rem .9rem; border-radius:8px; transition:background .18s,color .18s; }
+    .header-nav a:hover { background:var(--yellow-light); color:var(--gray-900); }
+    .header-nav a.back { border:2px solid var(--gray-200); }
+
+    .main { max-width:800px; margin:0 auto; padding:2.5rem 1.5rem 5rem; animation:fadeUp .4s ease; }
+    .page-title { font-size:1.8rem; font-weight:900; margin-bottom:.5rem; }
+    .page-sub { color:var(--gray-600); margin-bottom:2rem; }
+
+    .empty-state {
+      text-align:center; padding:4rem 2rem;
+      background:var(--white); border:1.5px solid var(--gray-200);
+      border-radius:var(--r-lg); color:var(--gray-400);
+    }
+    .empty-state .icon { font-size:3rem; margin-bottom:1rem; }
+    .empty-state h3 { font-size:1.1rem; color:var(--gray-600); margin-bottom:.5rem; }
+    .empty-state p { font-size:.9rem; }
+    .empty-state a { color:var(--gray-900); font-weight:700; }
+
+    .history-list { display:flex; flex-direction:column; gap:.85rem; }
+    .history-item {
+      background:var(--white); border:1.5px solid var(--gray-200);
+      border-radius:var(--r-md); padding:1.1rem 1.25rem;
+      display:flex; align-items:center; justify-content:space-between;
+      box-shadow:var(--shadow-sm); gap:1rem;
+      transition:border-color .2s, transform .2s;
+    }
+    .history-item:hover { border-color:var(--yellow); transform:translateX(4px); }
+    .history-left { display:flex; align-items:center; gap:.85rem; flex:1; min-width:0; }
+    .history-icon {
+      width:40px; height:40px; border-radius:10px; background:var(--yellow-light);
+      border:1.5px solid var(--yellow-mid); display:flex; align-items:center;
+      justify-content:center; font-size:1.2rem; flex-shrink:0;
+    }
+    .history-query { font-weight:700; font-size:.97rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .history-meta { display:flex; gap:.5rem; margin-top:.3rem; flex-wrap:wrap; }
+    .badge {
+      padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700;
+      background:var(--gray-100); color:var(--gray-600);
+    }
+    .badge.image { background:var(--yellow-light); color:#7A6000; }
+    .badge.url   { background:#EFF6FF; color:#1D4ED8; }
+    .history-right { flex-shrink:0; text-align:right; }
+    .history-time { font-size:.8rem; color:var(--gray-400); font-weight:500; }
+    .history-count { font-size:.8rem; color:var(--green); font-weight:700; }
+
+    .replay-btn {
+      text-decoration:none; background:var(--gray-100); border:1.5px solid var(--gray-200);
+      color:var(--gray-900); font-family:inherit; font-size:.82rem; font-weight:700;
+      padding:.4rem .85rem; border-radius:var(--r-sm); cursor:pointer;
+      transition:all .2s; display:inline-block; margin-top:.5rem;
+    }
+    .replay-btn:hover { background:var(--yellow); border-color:var(--yellow); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    @media(max-width:600px){ .header{padding:0 1rem} .main{padding:1.5rem .85rem 3rem} }
+  </style>
+</head>
+<body>
+<header class="header">
+  <a href="/dashboard/" class="logo"><div class="logo-badge">⚡</div>DealHunt</a>
+  <nav class="header-nav">
+    <a class="back" href="/dashboard/">← Dashboard</a>
+    <a href="/logout/" style="color:var(--red)">Logout</a>
+  </nav>
+</header>
+
+<main class="main">
+  <div class="page-title">🕑 Search History</div>
+  <div class="page-sub">Your 50 most recent product searches on DealHunt.</div>
+
+  {% if searches %}
+    <div class="history-list">
+      {% for s in searches %}
+      <div class="history-item">
+        <div class="history-left">
+          <div class="history-icon">
+            {% if s.input_type == 'image' %}📷{% elif s.input_type == 'url' %}🔗{% else %}🔍{% endif %}
+          </div>
+          <div>
+            <div class="history-query">{{ s.query }}</div>
+            <div class="history-meta">
+              <span class="badge {% if s.input_type == 'image' %}image{% elif s.input_type == 'url' %}url{% endif %}">
+                {{ s.input_type|upper }}
+              </span>
+              {% if s.total_results > 0 %}
+                <span class="badge" style="background:#ECFDF5;color:#027A48">{{ s.total_results }} results</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="history-right">
+          <div class="history-time">{{ s.searched_at|timesince }} ago</div>
+          <a class="replay-btn" href="/dashboard/?q={{ s.query|urlencode }}">🔁 Search Again</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      <h3>No searches yet</h3>
+      <p>Head back to the <a href="/dashboard/">Dashboard</a> and search for your first product!</p>
+    </div>
+  {% endif %}
+</main>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — DealHunt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --yellow:#FFD600; --yellow-dark:#C8A800; --yellow-light:#FFFAE0; --yellow-mid:#FFF3B0;
+      --white:#FFFFFF; --off-white:#F9F9F6;
+      --gray-100:#F2F2F2; --gray-200:#E5E5E5; --gray-400:#A0A0A0;
+      --gray-600:#6B6B6B; --gray-900:#1A1A1A;
+      --shadow-sm:0 2px 8px rgba(0,0,0,.07); --shadow-md:0 8px 24px rgba(0,0,0,.10);
+      --shadow-yellow:0 4px 18px rgba(255,214,0,.35);
+      --r-sm:8px; --r-md:14px; --r-lg:20px;
+    }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Outfit',system-ui,sans-serif; background:var(--off-white); color:var(--gray-900); min-height:100vh; }
+    .header {
+      background:var(--white); border-bottom:3px solid var(--yellow);
+      padding:0 2.5rem; height:64px; display:flex; align-items:center;
+      justify-content:space-between; position:sticky; top:0; z-index:100; box-shadow:var(--shadow-sm);
+    }
+    .logo { display:flex; align-items:center; gap:.65rem; font-size:1.4rem; font-weight:800; text-decoration:none; color:var(--gray-900); }
+    .logo-badge { background:var(--yellow); width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; box-shadow:var(--shadow-yellow); }
+    .header-nav a { text-decoration:none; color:var(--gray-600); font-weight:600; font-size:.9rem; padding:.45rem .9rem; border-radius:8px; transition:background .18s,color .18s; }
+    .header-nav a:hover { background:var(--yellow-light); color:var(--gray-900); }
+    .header-nav a.back { border:2px solid var(--gray-200); }
+
+    .main { max-width:860px; margin:0 auto; padding:2.5rem 1.5rem 5rem; animation:fadeUp .4s ease; }
+
+    /* HERO */
+    .hero {
+      text-align:center; padding:3.5rem 2rem 3rem;
+      background:var(--white); border:1.5px solid var(--gray-200);
+      border-radius:var(--r-lg); margin-bottom:2rem; box-shadow:var(--shadow-sm);
+      position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; top:-60px; right:-60px;
+      width:220px; height:220px; border-radius:50%;
+      background:var(--yellow-light);
+    }
+    .hero-badge { font-size:3.5rem; margin-bottom:1rem; }
+    .hero h1 { font-size:2.2rem; font-weight:900; margin-bottom:.75rem; }
+    .hero h1 mark { background:var(--yellow); padding:0 6px; border-radius:6px; }
+    .hero p { color:var(--gray-600); font-size:1.05rem; max-width:500px; margin:0 auto; line-height:1.6; }
+
+    /* FEATURES */
+    .section-title { font-size:1.1rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--gray-400); margin-bottom:1.25rem; }
+    .features { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1.25rem; margin-bottom:2.5rem; }
+    .feature-card {
+      background:var(--white); border:1.5px solid var(--gray-200);
+      border-radius:var(--r-lg); padding:1.5rem 1.25rem; box-shadow:var(--shadow-sm);
+      transition:border-color .2s,transform .2s;
+    }
+    .feature-card:hover { border-color:var(--yellow); transform:translateY(-4px); box-shadow:var(--shadow-yellow); }
+    .feature-icon { font-size:2rem; margin-bottom:.75rem; }
+    .feature-title { font-weight:800; font-size:1rem; margin-bottom:.35rem; }
+    .feature-desc { color:var(--gray-600); font-size:.88rem; line-height:1.55; }
+
+    /* TECH STACK */
+    .tech-grid { display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:2.5rem; }
+    .tech-badge {
+      background:var(--white); border:1.5px solid var(--gray-200);
+      border-radius:999px; padding:.45rem 1.1rem;
+      font-size:.88rem; font-weight:700; color:var(--gray-900);
+      box-shadow:var(--shadow-sm);
+    }
+    .tech-badge:hover { background:var(--yellow-light); border-color:var(--yellow); }
+
+    /* CTA */
+    .cta {
+      text-align:center; background:var(--yellow);
+      border-radius:var(--r-lg); padding:2.5rem 2rem;
+      box-shadow:var(--shadow-yellow);
+    }
+    .cta h2 { font-size:1.6rem; font-weight:900; margin-bottom:.5rem; }
+    .cta p  { color:rgba(0,0,0,.6); margin-bottom:1.5rem; font-size:1rem; }
+    .cta a {
+      display:inline-block; background:var(--gray-900); color:var(--white);
+      text-decoration:none; font-weight:800; padding:.9rem 2.25rem;
+      border-radius:999px; font-size:1rem; transition:opacity .2s;
+    }
+    .cta a:hover { opacity:.85; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    @media(max-width:600px){ .header{padding:0 1rem} .main{padding:1.5rem .85rem 3rem} .hero h1{font-size:1.6rem} }
+  </style>
+</head>
+<body>
+<header class="header">
+  <a href="/dashboard/" class="logo"><div class="logo-badge">⚡</div>DealHunt</a>
+  <nav class="header-nav">
+    <a class="back" href="/dashboard/">← Dashboard</a>
+    <a href="/logout/" style="color:#F04438">Logout</a>
+  </nav>
+</header>
+
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">⚡</div>
+    <h1>About <mark>DealHunt</mark></h1>
+    <p>DealHunt helps you find the best price for any product across all major Indian e-commerce platforms — instantly, accurately, and for free.</p>
+  </div>
+
+  <!-- What we do -->
+  <div class="section-title">What We Do</div>
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <div class="feature-title">Multi-Platform Search</div>
+      <div class="feature-desc">Compare prices on Amazon, Flipkart, Croma, Myntra & Reliance Digital in one search.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📷</div>
+      <div class="feature-title">Image Recognition</div>
+      <div class="feature-desc">Snap or upload a product photo — our Qwen Vision AI identifies the product and finds the best deals.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📈</div>
+      <div class="feature-title">Price History</div>
+      <div class="feature-desc">View 30-day price trend charts to identify the best time to buy.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔔</div>
+      <div class="feature-title">Price Alerts</div>
+      <div class="feature-desc">Set a target price and get an email notification the moment a deal is available.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔗</div>
+      <div class="feature-title">URL Lookup</div>
+      <div class="feature-desc">Paste any Amazon or Flipkart product URL and instantly compare with other stores.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🕑</div>
+      <div class="feature-title">Search History</div>
+      <div class="feature-desc">All your past searches are saved so you can revisit and replay any product comparison.</div>
+    </div>
+  </div>
+
+  <!-- Tech stack -->
+  <div class="section-title">Built With</div>
+  <div class="tech-grid">
+    <span class="tech-badge">🐍 Django (Python)</span>
+    <span class="tech-badge">🤖 Qwen Vision AI</span>
+    <span class="tech-badge">🔎 SerpAPI</span>
+    <span class="tech-badge">🕷️ Scrape.do</span>
+    <span class="tech-badge">🌐 Tavily Search</span>
+    <span class="tech-badge">🗄️ SQLite / PostgreSQL</span>
+    <span class="tech-badge">🔑 Google OAuth</span>
+    <span class="tech-badge">📊 Chart.js</span>
+    <span class="tech-badge">💛 Vanilla CSS</span>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <h2>Find Your Best Deal Now 💛</h2>
+    <p>Start comparing prices across India's biggest e-commerce platforms.</p>
+    <a href="/dashboard/">Go to Dashboard →</a>
+  </div>
+
+</main>
+</body>
+</html>
