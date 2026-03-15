@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DealHunt</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+
+<style>
+
+:root{
+--grad:linear-gradient(135deg,#FFD600,#FF8A00);
+--dark:#1A1A1A;
+--muted:#666;
+--border:#ECECEC;
+}
+
+/* PAGE BACKGROUND */
+
+body{
+font-family:'Nunito',sans-serif;
+color:var(--dark);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+
+background:
+radial-gradient(circle at 10% 20%, #FFF6CC 0%, transparent 35%),
+radial-gradient(circle at 90% 80%, #FFE2B5 0%, transparent 35%),
+linear-gradient(135deg,#FFFDF5 0%,#FFF7E6 50%,#FFF3D6 100%);
+}
+
+/* NAVBAR */
+
+.dh-nav{
+background:#fff;
+border-bottom:3px solid #FFD600;
+padding:0 2rem;
+height:64px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+box-shadow:0 3px 12px rgba(0,0,0,.06);
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:.6rem;
+font-family:'Poppins',sans-serif;
+font-weight:900;
+font-size:1.4rem;
+text-decoration:none;
+color:#1A1A1A;
+}
+
+.logo-badge{
+width:34px;
+height:34px;
+border-radius:10px;
+background:var(--grad);
+display:flex;
+align-items:center;
+justify-content:center;
+box-shadow:0 8px 20px rgba(255,165,0,.4);
+}
+
+.logo .hunt{
+background:var(--grad);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.nav-a{
+text-decoration:none;
+font-weight:700;
+font-size:.9rem;
+padding:.45rem .9rem;
+border-radius:8px;
+color:#555;
+}
+
+.nav-a:hover{
+background:#FFFBEA;
+color:#000;
+}
+
+.nav-a.outlined{
+border:1.5px solid var(--border);
+color:#000;
+}
+
+.nav-a.red{
+color:#E5342A;
+}
+
+/* PAGE LAYOUT */
+
+.page-body{
+flex:1;
+display:flex;
+}
+
+.main-col{
+flex:1;
+padding:2.5rem;
+}
+
+/* HERO */
+
+.hero-block{
+background:linear-gradient(135deg,#ffffff 0%,#FFF7D6 100%);
+border-radius:26px;
+padding:3.2rem 2rem;
+text-align:center;
+margin-bottom:2.5rem;
+border:2px solid rgba(255,214,0,.35);
+box-shadow:0 12px 35px rgba(255,165,0,.18);
+position:relative;
+}
+
+.hero-block::after{
+content:'';
+position:absolute;
+width:260px;
+height:260px;
+background:radial-gradient(circle,#FFD60055 0%,transparent 70%);
+top:-80px;
+right:-80px;
+}
+
+.hero-icon-box{
+width:70px;
+height:70px;
+border-radius:18px;
+background:var(--grad);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:2rem;
+margin:0 auto 1rem;
+box-shadow:0 10px 25px rgba(255,165,0,.4);
+}
+
+.hero-h1{
+font-family:'Poppins',sans-serif;
+font-size:2.4rem;
+font-weight:900;
+
+background:linear-gradient(135deg,#FFB800,#FF6F00);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.hero-p{
+max-width:480px;
+margin:auto;
+color:var(--muted);
+font-weight:600;
+line-height:1.7;
+}
+
+/* SECTION TITLE */
+
+.sec-label{
+font-size:.75rem;
+font-weight:900;
+text-transform:uppercase;
+letter-spacing:.1em;
+color:#FF8A00;
+margin-bottom:1.2rem;
+}
+
+/* FEATURE GRID */
+
+.feat-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+gap:1rem;
+margin-bottom:2.5rem;
+}
+
+.feat-card{
+background:linear-gradient(135deg,#ffffff,#FFF9E3);
+border:1.5px solid #FFE7A6;
+border-radius:18px;
+padding:1.5rem;
+transition:all .25s;
+
+box-shadow:0 6px 20px rgba(0,0,0,.07);
+}
+
+.feat-card:hover{
+transform:translateY(-8px) scale(1.02);
+border-color:#FFD600;
+box-shadow:0 18px 45px rgba(255,170,0,.35);
+}
+
+.feat-em{
+font-size:2rem;
+margin-bottom:.7rem;
+filter:drop-shadow(0 4px 6px rgba(255,165,0,.4));
+}
+
+.feat-title{
+font-weight:800;
+margin-bottom:.3rem;
+}
+
+.feat-desc{
+font-size:.9rem;
+color:var(--muted);
+}
+
+/* TECH STACK */
+
+.tech-pills{
+display:flex;
+flex-wrap:wrap;
+gap:.6rem;
+margin-bottom:2.5rem;
+}
+
+.tech-pill{
+border-radius:50px;
+padding:.45rem 1.1rem;
+font-size:.85rem;
+font-weight:800;
+
+background:linear-gradient(135deg,#FFF8D2,#FFE39C);
+border:1px solid #FFD65A;
+
+transition:.2s;
+}
+
+.tech-pill:hover{
+transform:translateY(-3px);
+box-shadow:0 10px 25px rgba(255,165,0,.4);
+}
+
+/* CTA */
+
+.cta-block{
+background:linear-gradient(135deg,#1A1A1A,#2A2A2A);
+border-radius:26px;
+padding:3.2rem;
+text-align:center;
+box-shadow:0 25px 60px rgba(0,0,0,.35);
+}
+
+.cta-h2{
+font-family:'Poppins',sans-serif;
+font-size:1.8rem;
+font-weight:900;
+color:#fff;
+margin-bottom:.6rem;
+}
+
+.cta-p{
+color:rgba(255,255,255,.6);
+margin-bottom:1.6rem;
+}
+
+.cta-btn{
+display:inline-flex;
+align-items:center;
+gap:.6rem;
+
+background:linear-gradient(135deg,#FFD600,#FF8A00);
+color:#1A1A1A;
+
+padding:1rem 2.7rem;
+border-radius:60px;
+
+font-weight:900;
+text-decoration:none;
+
+box-shadow:0 10px 30px rgba(255,165,0,.6);
+transition:.25s;
+}
+
+.cta-btn:hover{
+transform:translateY(-4px) scale(1.03);
+}
+
+</style>
+</head>
+
+<body>
+
+<nav class="dh-nav">
+<a href="/dashboard/" class="logo">
+<div class="logo-badge">⚡</div>
+Deal<span class="hunt">Hunt</span>
+</a>
+
+<div class="d-flex gap-2">
+<a href="/dashboard/" class="nav-a outlined">Dashboard</a>
+<a href="/logout/" class="nav-a red">Logout</a>
+</div>
+</nav>
+
+<div class="page-body">
+
+<main class="main-col">
+
+<div class="hero-block">
+<div class="hero-icon-box">⚡</div>
+<h1 class="hero-h1">DealHunt</h1>
+<p class="hero-p">
+DealHunt helps you find the best price for any product across all major Indian e-commerce platforms instantly and accurately.
+</p>
+</div>
+
+<div class="sec-label">What We Do</div>
+
+<div class="feat-grid">
+
+<div class="feat-card">
+<div class="feat-em">🔍</div>
+<div class="feat-title">Multi-Platform Search</div>
+<div class="feat-desc">Compare prices on Amazon, Flipkart, Croma, Myntra and Reliance Digital.</div>
+</div>
+
+<div class="feat-card">
+<div class="feat-em">📷</div>
+<div class="feat-title">Image Recognition</div>
+<div class="feat-desc">Upload a product photo and our AI finds the product and deals.</div>
+</div>
+
+<div class="feat-card">
+<div class="feat-em">📈</div>
+<div class="feat-title">Price History</div>
+<div class="feat-desc">See price trends and identify the best time to buy.</div>
+</div>
+
+<div class="feat-card">
+<div class="feat-em">🔔</div>
+<div class="feat-title">Price Alerts</div>
+<div class="feat-desc">Get notified when the price drops to your target.</div>
+</div>
+
+<div class="feat-card">
+<div class="feat-em">🔗</div>
+<div class="feat-title">URL Lookup</div>
+<div class="feat-desc">Paste product links and compare with other stores.</div>
+</div>
+
+<div class="feat-card">
+<div class="feat-em">🕑</div>
+<div class="feat-title">Search History</div>
+<div class="feat-desc">Access your previous product comparisons anytime.</div>
+</div>
+
+</div>
+
+<div class="sec-label">Built With</div>
+
+<div class="tech-pills">
+<span class="tech-pill">🐍 Django</span>
+<span class="tech-pill">🤖 Qwen Vision AI</span>
+<span class="tech-pill">🔎 SerpAPI</span>
+<span class="tech-pill">🕷️ Scrape.do</span>
+<span class="tech-pill">🌐 Tavily</span>
+<span class="tech-pill">🗄 PostgreSQL</span>
+<span class="tech-pill">🔑 Google OAuth</span>
+<span class="tech-pill">📊 Chart.js</span>
+<span class="tech-pill">🅱 Bootstrap</span>
+</div>
+
+<div class="cta-block">
+<div class="cta-h2">Find Your Best Deal Now 💛</div>
+<p class="cta-p">Start comparing prices across India's biggest shopping platforms.</p>
+
+<a href="/dashboard/" class="cta-btn">
+<i class="bi bi-lightning-fill"></i>
+Go to Dashboard →
+</a>
+</div>
+
+</main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

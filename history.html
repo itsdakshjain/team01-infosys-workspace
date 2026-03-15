@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Search History — DealHunt</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+
+<style>
+
+:root{
+--grad:linear-gradient(135deg,#FFD600,#FF9500);
+--grad2:linear-gradient(160deg,#FFD600,#FFAA00,#FF7000);
+
+--yellow:#FFD600;
+--orange:#FF9500;
+
+--dark:#1A1A1A;
+--muted:#666;
+
+--border:#EBEBEB;
+--bg:#FAFAF8;
+
+--green:#0CAF60;
+--blue:#2563EB;
+
+--card-sh:0 6px 26px rgba(0,0,0,.08);
+--sbtn:0 10px 30px rgba(255,165,0,.45);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:'Nunito',sans-serif;
+background:
+radial-gradient(circle at 10% 20%, #FFF7D6 0%, transparent 35%),
+radial-gradient(circle at 90% 80%, #FFE2B5 0%, transparent 35%),
+linear-gradient(135deg,#FFFDF5,#FFF7E6,#FFF3D6);
+
+color:var(--dark);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+}
+
+/* NAVBAR */
+
+.dh-nav{
+background:#fff;
+border-bottom:3px solid var(--yellow);
+padding:0 2rem;
+height:64px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+box-shadow:0 2px 14px rgba(0,0,0,.06);
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:.65rem;
+font-family:'Poppins',sans-serif;
+font-size:1.4rem;
+font-weight:900;
+text-decoration:none;
+color:var(--dark);
+}
+
+.logo-badge{
+width:34px;
+height:34px;
+border-radius:9px;
+background:var(--grad);
+display:flex;
+align-items:center;
+justify-content:center;
+box-shadow:var(--sbtn);
+}
+
+.logo .hunt{
+background:var(--grad);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.nav-a{
+text-decoration:none;
+color:var(--muted);
+font-weight:700;
+font-size:.9rem;
+padding:.45rem .9rem;
+border-radius:8px;
+transition:.2s;
+}
+
+.nav-a:hover{
+background:#FFFBEA;
+color:#000;
+}
+
+.nav-a.outlined{
+border:1.5px solid var(--border);
+color:#000;
+}
+
+.nav-a.red{
+color:#E5342A;
+}
+
+/* LAYOUT */
+
+.page-body{
+flex:1;
+display:flex;
+min-height:0;
+}
+
+.main-col{
+flex:1;
+overflow-y:auto;
+padding:2.8rem 2.8rem 5rem;
+}
+
+/* PAGE HEADER */
+
+.page-hdr{
+margin-bottom:2.3rem;
+}
+
+.page-hdr-inner{
+background:#fff;
+border:1.5px solid var(--border);
+border-radius:22px;
+padding:2rem 2.2rem;
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:1rem;
+box-shadow:var(--card-sh);
+position:relative;
+}
+
+.page-hdr-inner::before{
+content:'';
+position:absolute;
+top:0;
+left:0;
+right:0;
+height:4px;
+background:var(--grad);
+}
+
+.hdr-title{
+font-family:'Poppins',sans-serif;
+font-size:1.7rem;
+font-weight:900;
+display:flex;
+align-items:center;
+gap:.7rem;
+}
+
+.hdr-title-icon{
+width:44px;
+height:44px;
+border-radius:12px;
+background:var(--grad);
+display:flex;
+align-items:center;
+justify-content:center;
+box-shadow:var(--sbtn);
+}
+
+.hdr-sub{
+color:var(--muted);
+font-weight:600;
+margin-top:.3rem;
+}
+
+.count-pill{
+display:inline-flex;
+align-items:center;
+gap:.4rem;
+
+background:linear-gradient(135deg,#FFF4B8,#FFE2A3);
+border:1.5px solid #FFD66B;
+
+border-radius:50px;
+padding:.4rem 1rem;
+
+font-size:.85rem;
+font-weight:900;
+}
+
+/* HISTORY LIST */
+
+.h-list{
+display:flex;
+flex-direction:column;
+gap:1rem;
+}
+
+/* HISTORY CARD */
+
+.h-item{
+background:#fff;
+border:1.5px solid var(--border);
+border-radius:18px;
+
+padding:1.25rem 1.4rem;
+
+display:flex;
+align-items:center;
+justify-content:space-between;
+
+gap:1rem;
+
+box-shadow:var(--card-sh);
+transition:.25s;
+}
+
+.h-item:hover{
+border-color:var(--yellow);
+transform:translateY(-2px);
+box-shadow:0 12px 35px rgba(255,214,0,.2);
+}
+
+/* ICON */
+
+.h-icon{
+width:46px;
+height:46px;
+border-radius:12px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:1.1rem;
+flex-shrink:0;
+}
+
+.h-icon.text{
+background:#FFFBEA;
+border:1px solid rgba(255,214,0,.5);
+}
+
+.h-icon.image{
+background:#FFF3E0;
+border:1px solid rgba(255,149,0,.4);
+}
+
+.h-icon.url{
+background:#EFF6FF;
+border:1px solid rgba(37,99,235,.35);
+}
+
+/* QUERY */
+
+.h-query{
+font-weight:800;
+font-size:1rem;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+max-width:420px;
+}
+
+/* BADGES */
+
+.h-badges{
+display:flex;
+gap:.4rem;
+flex-wrap:wrap;
+margin-top:.3rem;
+}
+
+.hbadge{
+padding:.2rem .7rem;
+border-radius:50px;
+font-size:.72rem;
+font-weight:800;
+border:1.4px solid;
+}
+
+.hb-text{
+background:#FFFBEA;
+border-color:#FFD66B;
+}
+
+.hb-image{
+background:#FFF3E0;
+border-color:#FFB36A;
+}
+
+.hb-url{
+background:#EFF6FF;
+border-color:#93C5FD;
+}
+
+.hb-res{
+background:#ECFDF5;
+border-color:#86EFAC;
+color:#047857;
+}
+
+/* RIGHT SIDE */
+
+.h-right{
+text-align:right;
+flex-shrink:0;
+}
+
+.h-time{
+font-size:.8rem;
+color:#999;
+font-weight:600;
+}
+
+/* BUTTON */
+
+.replay-btn{
+display:inline-flex;
+align-items:center;
+gap:.4rem;
+
+margin-top:.55rem;
+
+background:#F7F7F2;
+border:1.5px solid var(--border);
+
+padding:.45rem .9rem;
+border-radius:9px;
+
+font-weight:800;
+font-size:.82rem;
+
+text-decoration:none;
+color:var(--dark);
+
+transition:.2s;
+}
+
+.replay-btn:hover{
+background:var(--grad);
+border-color:transparent;
+color:#000;
+box-shadow:var(--sbtn);
+}
+
+/* EMPTY STATE */
+
+.empty-box{
+background:#fff;
+border:1.5px solid var(--border);
+border-radius:22px;
+text-align:center;
+padding:5rem 2rem;
+box-shadow:var(--card-sh);
+}
+
+.empty-em{
+font-size:3.5rem;
+opacity:.5;
+margin-bottom:1rem;
+}
+
+.empty-box h3{
+font-family:'Poppins',sans-serif;
+font-weight:900;
+margin-bottom:.5rem;
+}
+
+.empty-box p{
+color:var(--muted);
+font-weight:600;
+}
+
+.empty-box a{
+color:var(--orange);
+font-weight:900;
+text-decoration:none;
+}
+
+/* SIDE PANEL */
+
+.side-col{
+width:320px;
+flex-shrink:0;
+
+background:var(--grad2);
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+padding:2.5rem 1.7rem;
+}
+
+.side-inner{
+max-width:270px;
+}
+
+.side-title{
+font-family:'Poppins',sans-serif;
+font-weight:900;
+font-size:1.2rem;
+margin-bottom:.4rem;
+}
+
+.side-sub{
+font-size:.83rem;
+color:rgba(0,0,0,.6);
+margin-bottom:1.5rem;
+}
+
+/* TIP CARDS */
+
+.tip-cards{
+display:flex;
+flex-direction:column;
+gap:.7rem;
+margin-bottom:1.7rem;
+}
+
+.tip-card{
+background:rgba(255,255,255,.8);
+border-radius:14px;
+padding:.85rem 1rem;
+
+display:flex;
+gap:.7rem;
+
+box-shadow:0 5px 14px rgba(0,0,0,.08);
+}
+
+.tip-em{
+font-size:1.3rem;
+}
+
+.tip-head{
+font-weight:800;
+font-size:.87rem;
+}
+
+.tip-desc{
+font-size:.76rem;
+color:#555;
+}
+
+/* CTA */
+
+.side-cta{
+background:#1A1A1A;
+border-radius:14px;
+
+padding:1.1rem 1.2rem;
+
+display:flex;
+gap:.7rem;
+
+text-decoration:none;
+color:#FFD600;
+
+box-shadow:0 10px 30px rgba(0,0,0,.25);
+transition:.2s;
+}
+
+.side-cta:hover{
+transform:translateY(-2px);
+}
+
+.side-cta-icon{
+width:40px;
+height:40px;
+border-radius:10px;
+background:var(--grad);
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.side-cta-text .t1{
+font-family:'Poppins';
+font-weight:900;
+font-size:.9rem;
+}
+
+.side-cta-text .t2{
+font-size:.75rem;
+color:#FFE8A5;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+.page-body{
+flex-direction:column;
+}
+
+.side-col{
+width:100%;
+}
+
+.h-query{
+max-width:220px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<nav class="dh-nav">
+<a href="/dashboard/" class="logo">
+<div class="logo-badge">⚡</div>
+Deal<span class="hunt">Hunt</span>
+</a>
+
+<div class="d-flex gap-2">
+<a href="/dashboard/" class="nav-a outlined">← Dashboard</a>
+<a href="/logout/" class="nav-a red">Logout</a>
+</div>
+</nav>
+
+<div class="page-body">
+
+<main class="main-col">
+
+<div class="page-hdr">
+<div class="page-hdr-inner">
+
+<div>
+<div class="hdr-title">
+<div class="hdr-title-icon">🕑</div>
+Search History
+</div>
+
+<div class="hdr-sub">
+Your 50 most recent product searches on DealHunt.
+</div>
+</div>
+
+{% if searches %}
+<div class="count-pill">
+<i class="bi bi-lightning-fill"></i>
+{{ searches|length }} search{% if searches|length != 1 %}es{% endif %}
+</div>
+{% endif %}
+
+</div>
+</div>
+
+{% if searches %}
+
+<div class="h-list">
+
+{% for s in searches %}
+
+<div class="h-item">
+
+<div class="d-flex align-items-center gap-3 flex-grow-1 overflow-hidden">
+
+<div class="h-icon {% if s.input_type == 'image' %}image{% elif s.input_type == 'url' %}url{% else %}text{% endif %}">
+{% if s.input_type == 'image' %}📷{% elif s.input_type == 'url' %}🔗{% else %}🔍{% endif %}
+</div>
+
+<div class="overflow-hidden flex-grow-1">
+
+<div class="h-query">{{ s.query }}</div>
+
+<div class="h-badges">
+
+<span class="hbadge {% if s.input_type == 'image' %}hb-image{% elif s.input_type == 'url' %}hb-url{% else %}hb-text{% endif %}">
+{{ s.input_type|upper }}
+</span>
+
+{% if s.total_results > 0 %}
+<span class="hbadge hb-res">{{ s.total_results }} results</span>
+{% endif %}
+
+</div>
+
+</div>
+</div>
+
+<div class="h-right">
+
+<div class="h-time">
+{{ s.searched_at|timesince }} ago
+</div>
+
+<a class="replay-btn" href="/dashboard/?q={{ s.query|urlencode }}">
+<i class="bi bi-arrow-repeat"></i>
+Search Again
+</a>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty-box">
+<div class="empty-em">🔍</div>
+<h3>No searches yet</h3>
+<p>Head back to the <a href="/dashboard/">Dashboard</a> and search for your first product!</p>
+</div>
+
+{% endif %}
+
+</main>
+
+<!-- SIDE PANEL -->
+
+<aside class="side-col">
+
+<div class="side-inner">
+
+<div class="side-title">Search Tips 💡</div>
+<div class="side-sub">Get the most out of DealHunt.</div>
+
+<div class="tip-cards">
+
+<div class="tip-card">
+<div class="tip-em">🔍</div>
+<div>
+<div class="tip-head">Be specific</div>
+<div class="tip-desc">Use brand + model name.</div>
+</div>
+</div>
+
+<div class="tip-card">
+<div class="tip-em">📷</div>
+<div>
+<div class="tip-head">Image search</div>
+<div class="tip-desc">Upload product photo.</div>
+</div>
+</div>
+
+<div class="tip-card">
+<div class="tip-em">🔗</div>
+<div>
+<div class="tip-head">Paste URL</div>
+<div class="tip-desc">Compare across stores.</div>
+</div>
+</div>
+
+</div>
+
+<a href="/dashboard/" class="side-cta">
+
+<div class="side-cta-icon">⚡</div>
+
+<div class="side-cta-text">
+<div class="t1">New Search</div>
+<div class="t2">Compare prices instantly</div>
+</div>
+
+</a>
+
+</div>
+
+</aside>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

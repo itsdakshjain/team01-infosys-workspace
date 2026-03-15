@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — DealHunt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --brand:   #FFD600;
+      --brand2:  #FF9500;
+      --grad:    linear-gradient(135deg,#FFD600 0%,#FF9500 100%);
+      --grad2:   linear-gradient(160deg,#FF9500 0%,#FFD600 60%,#FFF176 100%);
+      --dark:    #1A1A1A;
+      --muted:   #666;
+      --border:  #E8E8E8;
+      --bg:      #FAFAF8;
+      --shadow:  0 24px 64px rgba(0,0,0,.12);
+      --sbtn:    0 8px 24px rgba(255,174,0,.45);
+    }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html, body { height:100%; }
+    body {
+      font-family:'Nunito',sans-serif;
+      background: var(--bg);
+      display:flex; min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* ══ LEFT PANEL ══ */
+    .left-panel {
+      width: 48%;
+      background: var(--grad2);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem 3.5rem;
+      position: relative;
+      overflow: hidden;
+      /* slide in from left */
+      animation: slideFromLeft .7s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    /* big decorative circles */
+    .left-panel::before {
+      content:'';
+      position:absolute; width:400px; height:400px; border-radius:50%;
+      background:rgba(255,255,255,.15);
+      top:-120px; right:-100px;
+    }
+    .left-panel::after {
+      content:'';
+      position:absolute; width:280px; height:280px; border-radius:50%;
+      background:rgba(255,255,255,.1);
+      bottom:-80px; left:-80px;
+    }
+
+    /* floating product cards */
+    .showcase {
+      position:relative; z-index:1; width:100%; max-width:360px;
+    }
+    .showcase-title {
+      font-family:'Poppins',sans-serif;
+      font-size:clamp(1.6rem,3vw,2.2rem);
+      font-weight:900; color:#1A1A1A;
+      line-height:1.15; margin-bottom:.75rem;
+    }
+    .showcase-sub {
+      font-size:.97rem; color:rgba(0,0,0,.6);
+      font-weight:600; margin-bottom:2.25rem; line-height:1.6;
+    }
+
+    /* animated price comparison card */
+    .price-card {
+      background:#fff; border-radius:18px; padding:1.1rem 1.3rem;
+      box-shadow:0 12px 40px rgba(0,0,0,.12);
+      margin-bottom:1rem; display:flex; align-items:center; gap:1rem;
+      animation: floatUp .6s ease both;
+    }
+    .price-card:nth-child(1){ animation-delay:.2s }
+    .price-card:nth-child(2){ animation-delay:.35s }
+    .price-card:nth-child(3){ animation-delay:.5s }
+
+    .pc-platform-dot {
+      width:12px; height:12px; border-radius:50%; flex-shrink:0;
+    }
+    .pc-name { font-weight:800; font-size:.9rem; flex:1; }
+    .pc-price {
+      font-family:'Poppins',sans-serif; font-weight:900; font-size:1.1rem; color:var(--dark);
+    }
+    .pc-best {
+      background:var(--grad); border-radius:50px;
+      font-size:.65rem; font-weight:900; padding:2px 8px; color:#1A1A1A;
+      white-space:nowrap;
+    }
+
+    /* stat pills */
+    .stat-row {
+      display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.75rem;
+    }
+    .stat-pill {
+      background:rgba(255,255,255,.75); backdrop-filter:blur(8px);
+      border-radius:50px; padding:.45rem 1rem;
+      font-size:.82rem; font-weight:800; color:#1A1A1A;
+      display:flex; align-items:center; gap:.4rem;
+      box-shadow:0 4px 16px rgba(0,0,0,.08);
+    }
+
+    /* ══ RIGHT PANEL ══ */
+    .right-panel {
+      width:52%;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding:3rem 2.5rem;
+      overflow-y:auto;
+      /* slide up from bottom */
+      animation: slideUp .65s .1s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .form-wrap { width:100%; max-width:420px; }
+
+    .brand-link {
+      display:flex; align-items:center; gap:.6rem;
+      font-family:'Poppins',sans-serif; font-size:1.45rem; font-weight:900;
+      color:var(--dark); text-decoration:none; margin-bottom:2.25rem;
+      letter-spacing:-.4px;
+    }
+    .brand-icon {
+      width:40px; height:40px; border-radius:11px;
+      background:var(--grad); display:flex; align-items:center; justify-content:center;
+      font-size:1.15rem; box-shadow:var(--sbtn);
+    }
+    .brand-link .hunt {
+      background:var(--grad);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+
+    .heading {
+      font-family:'Poppins',sans-serif; font-size:1.85rem; font-weight:900;
+      letter-spacing:-.5px; color:var(--dark); margin-bottom:.3rem;
+    }
+    .subhead { color:var(--muted); font-size:.95rem; font-weight:600; margin-bottom:2rem; }
+
+    .msg-error {
+      background:#FFF0F0; border:1.5px solid #FFCDD2; color:#C62828;
+      border-radius:10px; padding:.7rem 1rem; font-size:.86rem; font-weight:700;
+      margin-bottom:1rem; display:flex; align-items:center; gap:.5rem;
+    }
+
+    .btn-google {
+      width:100%; display:flex; align-items:center; justify-content:center; gap:.65rem;
+      padding:.82rem; background:#fff; border:2px solid var(--border);
+      border-radius:13px; font-family:inherit; font-size:.94rem; font-weight:800;
+      color:var(--dark); text-decoration:none; transition:all .2s;
+      box-shadow:0 2px 8px rgba(0,0,0,.06); margin-bottom:1.25rem;
+    }
+    .btn-google:hover { border-color:#4285F4; box-shadow:0 4px 18px rgba(66,133,244,.22); transform:translateY(-1px); }
+
+    .divider {
+      display:flex; align-items:center; gap:.75rem;
+      color:#B0B0B0; font-size:.77rem; font-weight:800;
+      letter-spacing:.07em; text-transform:uppercase; margin-bottom:1.25rem;
+    }
+    .divider::before,.divider::after { content:''; flex:1; height:1.5px; background:var(--border); }
+
+    .form-label {
+      font-size:.75rem; font-weight:900; color:var(--muted);
+      text-transform:uppercase; letter-spacing:.08em; margin-bottom:.4rem; display:block;
+    }
+    .form-control {
+      padding:.85rem 1rem; border:2px solid var(--border); border-radius:12px;
+      font-family:inherit; font-size:.96rem; font-weight:600;
+      color:var(--dark); background:#fff; transition:all .22s; width:100%;
+    }
+    .form-control:focus {
+      border-color:var(--brand); box-shadow:0 0 0 4px rgba(255,214,0,.2);
+      outline:none; background:#fffdf0;
+    }
+    .form-control::placeholder { color:#C0C0C0; font-weight:400; }
+
+    .input-icon-wrap { position:relative; }
+    .input-icon {
+      position:absolute; left:1rem; top:50%; transform:translateY(-50%);
+      color:#C0C0C0; font-size:1rem; pointer-events:none;
+    }
+    .input-icon-wrap .form-control { padding-left:2.6rem; }
+
+    .forgot {
+      text-align:right; font-size:.8rem; font-weight:700;
+      margin-top:.3rem; margin-bottom:1rem;
+    }
+    .forgot a { color:var(--muted); text-decoration:none; transition:color .2s; }
+    .forgot a:hover { color:var(--dark); }
+
+    .btn-submit {
+      width:100%; padding:.92rem; background:var(--grad);
+      border:none; border-radius:13px; font-family:inherit;
+      font-size:1rem; font-weight:900; color:#1A1A1A;
+      box-shadow:var(--sbtn); transition:all .2s; letter-spacing:-.1px;
+      display:flex; align-items:center; justify-content:center; gap:.5rem;
+    }
+    .btn-submit:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(255,174,0,.5); filter:brightness(1.05); }
+    .btn-submit:active { transform:none; }
+
+    .footer-txt { text-align:center; margin-top:1.5rem; font-size:.9rem; color:var(--muted); font-weight:600; }
+    .footer-txt a {
+      font-weight:900; text-decoration:none;
+      background:var(--grad); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text;
+    }
+
+    /* ══ ANIMATIONS ══ */
+    @keyframes slideFromLeft {
+      from { opacity:0; transform:translateX(-60px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(50px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes floatUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* responsive: stack on mobile */
+    @media(max-width:768px) {
+      body { flex-direction:column; }
+      .left-panel { width:100%; min-height:280px; padding:2.5rem 1.5rem; animation:slideUp .6s ease both; }
+      .right-panel { width:100%; padding:2.5rem 1.5rem; animation:slideUp .6s .15s ease both; }
+      .left-panel::before,.left-panel::after { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT PANEL — App Showcase -->
+  <div class="left-panel">
+    <div class="showcase">
+      <div class="showcase-title">Save money on every purchase. 💛</div>
+      <div class="showcase-sub">DealHunt scans 5 platforms in seconds and shows you the best price — guaranteed.</div>
+
+      <!-- Live-looking price cards -->
+      <div class="price-card">
+        <div class="pc-platform-dot" style="background:#FF9900"></div>
+        <span class="pc-name">Amazon India</span>
+        <span class="pc-price">₹42,999</span>
+        <span class="pc-best">🏆 Best</span>
+      </div>
+      <div class="price-card">
+        <div class="pc-platform-dot" style="background:#2874F0"></div>
+        <span class="pc-name">Flipkart</span>
+        <span class="pc-price">₹44,490</span>
+      </div>
+      <div class="price-card">
+        <div class="pc-platform-dot" style="background:#00897B"></div>
+        <span class="pc-name">Croma</span>
+        <span class="pc-price">₹45,999</span>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-pill"><i class="bi bi-lightning-fill" style="color:#FF9500"></i> Live prices</div>
+        <div class="stat-pill"><i class="bi bi-shop" style="color:#2874F0"></i> 5 platforms</div>
+        <div class="stat-pill"><i class="bi bi-camera" style="color:#E91E63"></i> Image search</div>
+        <div class="stat-pill"><i class="bi bi-bell-fill" style="color:#00897B"></i> Price alerts</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL — Login Form -->
+  <div class="right-panel">
+    <div class="form-wrap">
+
+      <a href="/" class="brand-link">
+        <div class="brand-icon">⚡</div>
+        Deal<span class="hunt">Hunt</span>
+      </a>
+
+      <div class="heading">Welcome back 👋</div>
+      <div class="subhead">Sign in to compare prices instantly.</div>
+
+      {% for msg in messages %}
+        <div class="msg-error"><i class="bi bi-exclamation-circle-fill"></i> {{ msg }}</div>
+      {% endfor %}
+
+      <a class="btn-google" href="/accounts/google/login/">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </a>
+
+      <div class="divider">or sign in with email</div>
+
+      <form method="POST" action="">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-person-fill input-icon"></i>
+            <input id="username" name="username" type="text" class="form-control"
+              placeholder="your_username" required autocomplete="username"/>
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Password</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-lock-fill input-icon"></i>
+            <input id="password" name="password" type="password" class="form-control"
+              placeholder="••••••••" required autocomplete="current-password"/>
+          </div>
+        </div>
+
+        <div class="forgot"><a href="#">Forgot password?</a></div>
+
+        <button type="submit" class="btn-submit">
+          <i class="bi bi-box-arrow-in-right"></i> Sign In
+        </button>
+      </form>
+
+      <div class="footer-txt">
+        Don't have an account? <a href="/signup/">Create one free →</a>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
